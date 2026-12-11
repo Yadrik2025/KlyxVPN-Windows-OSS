@@ -1,0 +1,27 @@
+version: 0.5.30.{build}
+image: Visual Studio 2022
+branches:
+  only:
+    - main
+
+install:
+  - ps: |
+      $sdk = Join-Path $env:USERPROFILE 'tools/flutter'
+      git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git $sdk
+      if ($LASTEXITCODE -ne 0) { throw 'Flutter clone failed' }
+      $revision = git -C $sdk rev-parse HEAD
+      if ($revision -ne 'ae9b586f34a8443573f82ef57c3bf914a908cbf7') {
+        throw "Unexpected Flutter revision $revision"
+      }
+      & (Join-Path $sdk 'bin/flutter.bat') --version
+      if ($LASTEXITCODE -ne 0) { throw 'Flutter initialization failed' }
+
+build_script:
+  - ps: .\Build-KlyxVPN.ps1
+
+test: off
+
+artifacts:
+  - path: dist/KlyxVPN-Setup-0.5.30.exe
+    name: klyxvpn-windows-0.5.30-build58-unsigned
+
