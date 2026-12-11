@@ -1,0 +1,41 @@
+name: Build Windows client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Flutter 3.50.1
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:USERPROFILE 'tools/flutter'
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git $sdk
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter clone failed' }
+          $revision = git -C $sdk rev-parse HEAD
+          if ($revision -ne 'ae9b586f34a8443573f82ef57c3bf914a908cbf7') {
+            throw "Unexpected Flutter revision $revision"
+          }
+          & (Join-Path $sdk 'bin/flutter.bat') --version
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter initialization failed' }
+      - name: Build and test
+        shell: powershell
+        run: .\Build-KlyxVPN.ps1
+      - name: Upload unsigned build for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: klyxvpn-windows-0.5.30-build58-unsigned
+          path: dist/KlyxVPN-Setup-0.5.30.exe
+          if-no-files-found: error
+          retention-days: 7

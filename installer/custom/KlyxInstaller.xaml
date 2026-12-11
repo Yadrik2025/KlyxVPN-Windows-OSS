@@ -1,0 +1,358 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KlyxVPN Setup" Width="930" Height="600" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="True"
+        FontFamily="Segoe UI Variable" Foreground="#EAF5FF" SnapsToDevicePixels="True">
+  <Window.Resources>
+    <!-- Flag vector artwork is embedded: never rely on emoji font rendering or downloads. -->
+    <DrawingImage x:Key="FlagUk"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="#0057B7" Geometry="M0,0 H24 V8 H0 Z"/>
+      <GeometryDrawing Brush="#FFD700" Geometry="M0,8 H24 V16 H0 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="FlagRu"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="White" Geometry="M0,0 H24 V5.34 H0 Z"/>
+      <GeometryDrawing Brush="#1C57B7" Geometry="M0,5.34 H24 V10.67 H0 Z"/>
+      <GeometryDrawing Brush="#E13042" Geometry="M0,10.67 H24 V16 H0 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="FlagPl"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="White" Geometry="M0,0 H24 V8 H0 Z"/>
+      <GeometryDrawing Brush="#DC143C" Geometry="M0,8 H24 V16 H0 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="FlagNl"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="#AE1C28" Geometry="M0,0 H24 V5.34 H0 Z"/>
+      <GeometryDrawing Brush="#FFFFFF" Geometry="M0,5.34 H24 V10.67 H0 Z"/>
+      <GeometryDrawing Brush="#21468B" Geometry="M0,10.67 H24 V16 H0 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <DrawingImage x:Key="FlagEn"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="#17336B" Geometry="M0,0 H24 V16 H0 Z"/>
+      <GeometryDrawing Brush="White" Geometry="M0,0 L3,0 24,13 24,16 21,16 0,3 Z M24,0 L21,0 0,13 0,16 3,16 24,3 Z"/>
+      <GeometryDrawing Brush="#D82F3C" Geometry="M0,0 L2,0 24,14 24,16 22,16 0,2 Z M24,0 L22,0 0,14 0,16 2,16 24,2 Z"/>
+      <GeometryDrawing Brush="White" Geometry="M0,5 H24 V11 H0 Z M9,0 H15 V16 H9 Z"/>
+      <GeometryDrawing Brush="#D82F3C" Geometry="M0,6.5 H24 V9.5 H0 Z M10.5,0 H13.5 V16 H10.5 Z"/>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+    <Style x:Key="LanguageChoiceItem" TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#EAF4FF"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="MinHeight" Value="35"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+        <Border x:Name="ItemBorder" CornerRadius="7" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="4,1">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#284D78"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#145287"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="LanguageChoice" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#F4F9FF"/>
+      <Setter Property="Background" Value="#102641"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource LanguageChoiceItem}"/>
+      <Setter Property="MaxDropDownHeight" Value="205"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid>
+          <ToggleButton x:Name="DropToggle" ClickMode="Press" Focusable="False"
+            IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="ComboSurface" BorderBrush="#3A6791" BorderThickness="1" Background="#122B4B" CornerRadius="10">
+                <Grid>
+                  <ContentPresenter Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                    Margin="13,0,39,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                  <Path Data="M0,0 L5,5 L10,0" Stroke="#8AC7F4" StrokeThickness="2"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,17,0"/>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="#33A5FF"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+            IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+            <Border BorderBrush="#37658F" BorderThickness="1" CornerRadius="11" Background="#122946"
+              MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+              Margin="0,5,0,7">
+              <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="6" Opacity="0.55"/></Border.Effect>
+              <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto"
+                CanContentScroll="True">
+                <ItemsPresenter/>
+              </ScrollViewer>
+            </Border>
+          </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="HasItems" Value="False"><Setter TargetName="DropToggle" Property="IsEnabled" Value="False"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="CaptionButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#DCEBFA"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="CaptionSurface" Background="{TemplateBinding Background}" CornerRadius="6" Margin="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="#284563"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="#19334F"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="CaptionSurface" Property="BorderBrush" Value="#69C9FF"/>
+                <Setter TargetName="CaptionSurface" Property="BorderThickness" Value="1"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#7087A2"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="CaptionSurface" Background="{TemplateBinding Background}" CornerRadius="6" Margin="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="#B82C43"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="#902039"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="CaptionSurface" Property="BorderBrush" Value="#69C9FF"/>
+                <Setter TargetName="CaptionSurface" Property="BorderThickness" Value="1"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="CaptionSurface" Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#7087A2"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryButton" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#078DF0"/>
+      <Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="26,13"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#1FA8FF"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+      <Setter Property="Background" Value="#233B5D"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#345578"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#D6E6FA"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="Margin" Value="0,8,0,0"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <StackPanel Orientation="Horizontal">
+          <Border x:Name="Border" Width="21" Height="21" CornerRadius="6" Background="#1D3352" BorderBrush="#547AA4" BorderThickness="1">
+            <TextBlock x:Name="Tick" Text="✓" FontSize="15" FontWeight="Bold" Foreground="White"
+              TextAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+          </Border>
+          <ContentPresenter Margin="12,1,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Border" Property="Background" Value="#008DF6"/>
+          <Setter TargetName="Border" Property="BorderBrush" Value="#008DF6"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Border Margin="12" CornerRadius="23" BorderThickness="1" BorderBrush="#244669" Background="#0A1830">
+    <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.45" Color="#000000"/></Border.Effect>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="308"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border CornerRadius="22,0,0,22" Background="#0B2D53" ClipToBounds="True">
+        <Grid>
+          <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0D2C57" Offset="0"/><GradientStop Color="#083B71" Offset="0.65"/><GradientStop Color="#081E3C" Offset="1"/>
+          </LinearGradientBrush></Grid.Background>
+          <Ellipse Width="330" Height="330" Stroke="#285887" StrokeThickness="1" Opacity="0.65" Margin="-140,350,0,-160"/>
+          <Ellipse Width="250" Height="250" Stroke="#1E5487" StrokeThickness="1" Opacity="0.5" Margin="-110,370,0,-130"/>
+          <StackPanel Margin="31,45,28,26">
+            <Border Width="94" Height="94" CornerRadius="22" Background="#0779DB" HorizontalAlignment="Left">
+              <Image Name="LogoImage" Margin="9" Stretch="Uniform"/>
+            </Border>
+            <TextBlock Text="KlyxVPN" FontSize="35" FontWeight="Bold" Margin="0,22,0,0" Foreground="White"/>
+            <TextBlock Text="SECURE DESKTOP" FontSize="11" FontWeight="SemiBold" Margin="1,2,0,0" Foreground="#69C9FF"/>
+            <Rectangle Width="58" Height="3" HorizontalAlignment="Left" Fill="#17AFFF" Margin="0,21,0,0"/>
+            <TextBlock Name="SideHeadline" Text="Захист починається&#10;з одного підключення." FontSize="22" FontWeight="SemiBold"
+              Margin="0,49,0,0" LineHeight="31" Foreground="#F4F9FF" TextWrapping="Wrap"/>
+            <TextBlock Name="SideSubtitle" Text="Безпечне з'єднання.&#10;Без зайвих налаштувань." FontSize="13"
+              Margin="0,14,0,0" LineHeight="23" Foreground="#A7C8E8"/>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Bottom" Margin="32,0,0,29" Orientation="Horizontal">
+            <Ellipse Width="8" Height="8" Fill="#19D6D2" VerticalAlignment="Center"/>
+            <TextBlock Text="WIREGUARD ENGINE" FontSize="10" Margin="10,0,0,0" Foreground="#B7D8F0" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="84"/></Grid.RowDefinitions>
+        <Grid Grid.Row="0" Background="#0F1D35">
+          <StackPanel Orientation="Horizontal" Margin="38,16,0,0" VerticalAlignment="Top">
+            <TextBlock Text="KLYXVPN" FontWeight="Bold" Foreground="#EAF4FF" FontSize="12"/>
+            <TextBlock Text=" / " Foreground="#5B86AC" Margin="9,0"/>
+            <TextBlock Name="InstallerHeading" Text="ІНСТАЛЯТОР" Foreground="#91B0D1" FontSize="12" FontWeight="SemiBold"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,15,0">
+            <Button Name="MinimizeButton" Width="37" Height="32" Style="{StaticResource CaptionButton}" FontSize="19" Content="−"/>
+            <Button Name="CloseButton" Width="37" Height="32" Style="{StaticResource CaptionCloseButton}" FontSize="17" Content="×"/>
+          </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" Name="ContentScroll" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <Grid Margin="39,20,33,13">
+          <StackPanel Name="LanguagePanel">
+            <TextBlock Name="LanguageStep" Text="КРОК 01/05 · МОВА" Foreground="#43B9FF" FontSize="12" FontWeight="Bold"/>
+            <TextBlock Name="LanguageTitle" Text="Оберіть мову встановлення" FontSize="27" FontWeight="Bold" Margin="0,17,0,0" TextWrapping="Wrap"/>
+            <TextBlock Name="LanguageIntro" Text="Мову інсталятора можна обрати незалежно від мови Windows або VPN-додатка."
+                       Foreground="#A9BED5" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="23"/>
+            <Border Margin="0,22,0,0" Background="#142947" BorderBrush="#264467" BorderThickness="1" CornerRadius="13" Padding="16">
+              <StackPanel>
+                <TextBlock Name="LanguageSelectLabel" Text="Мова / Language" Foreground="#EAF5FF" FontSize="14" FontWeight="SemiBold"/>
+                <ComboBox Name="LanguageCombo" Height="39" Width="277" MaxDropDownHeight="199"
+                          FontSize="14" HorizontalAlignment="Left" Margin="0,11,0,0"
+                          Style="{StaticResource LanguageChoice}" IsEditable="False">
+                  <ComboBoxItem Tag="uk"><StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="18" CornerRadius="3" BorderBrush="#6089AC" BorderThickness="0.6" ClipToBounds="True">
+                      <Image Source="{StaticResource FlagUk}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="Українська" Foreground="#EAF4FF" FontSize="14"
+                      VerticalAlignment="Center" Margin="11,0,0,0"/>
+                  </StackPanel></ComboBoxItem>
+                  <ComboBoxItem Tag="ru"><StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="18" CornerRadius="3" BorderBrush="#6089AC" BorderThickness="0.6" ClipToBounds="True">
+                      <Image Source="{StaticResource FlagRu}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="Русский" Foreground="#EAF4FF" FontSize="14"
+                      VerticalAlignment="Center" Margin="11,0,0,0"/>
+                  </StackPanel></ComboBoxItem>
+                  <ComboBoxItem Tag="en"><StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="18" CornerRadius="3" BorderBrush="#6089AC" BorderThickness="0.6" ClipToBounds="True">
+                      <Image Source="{StaticResource FlagEn}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="English" Foreground="#EAF4FF" FontSize="14"
+                      VerticalAlignment="Center" Margin="11,0,0,0"/>
+                  </StackPanel></ComboBoxItem>
+                  <ComboBoxItem Tag="pl"><StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="18" CornerRadius="3" BorderBrush="#6089AC" BorderThickness="0.6" ClipToBounds="True">
+                      <Image Source="{StaticResource FlagPl}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="Polski" Foreground="#EAF4FF" FontSize="14"
+                      VerticalAlignment="Center" Margin="11,0,0,0"/>
+                  </StackPanel></ComboBoxItem>
+                  <ComboBoxItem Tag="nl"><StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="18" CornerRadius="3" BorderBrush="#6089AC" BorderThickness="0.6" ClipToBounds="True">
+                      <Image Source="{StaticResource FlagNl}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="Nederlands" Foreground="#EAF4FF" FontSize="14"
+                      VerticalAlignment="Center" Margin="11,0,0,0"/>
+                  </StackPanel></ComboBoxItem>
+                </ComboBox>
+              </StackPanel>
+            </Border>
+            <TextBlock Name="LanguageHint" Text="Мову завжди можна змінити в налаштуваннях KlyxVPN."
+                       Foreground="#829FBE" FontSize="13" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+          <StackPanel Name="WelcomePanel" Visibility="Collapsed">
+            <TextBlock Name="WelcomeStep" Text="КРОК 02/05 · ВСТАНОВЛЕННЯ" Foreground="#43B9FF" FontSize="11" FontWeight="Bold"/>
+            <TextBlock Name="WelcomeTitle" Text="Вітаємо в KlyxVPN" FontSize="28" FontWeight="Bold" Margin="0,14,0,0"/>
+            <TextBlock Name="WelcomeIntro" Text="Встановимо застосунок та налаштуємо захищене з'єднання." TextWrapping="Wrap"
+                       Foreground="#A9BED5" FontSize="14" Margin="0,10,0,0" LineHeight="22"/>
+            <Border Margin="0,25,0,8" Background="#142947" BorderBrush="#264467" BorderThickness="1" CornerRadius="12" Padding="15">
+              <StackPanel>
+                <TextBlock Name="ComponentsTitle" Text="Що буде встановлено" FontSize="14" FontWeight="SemiBold" Foreground="#ECF5FF"/>
+                <TextBlock Name="ComponentApp" Text="✓  KlyxVPN Desktop" Foreground="#B9D4EE" Margin="0,12,0,0" FontSize="13"/>
+                <TextBlock Name="ComponentWG" Text="✓  Офіційний WireGuard (якщо відсутній)" Foreground="#B9D4EE" Margin="0,8,0,0" FontSize="13"/>
+                <TextBlock Name="ComponentKeep" Text="✓  Збереження наявних VPN-профілів" Foreground="#B9D4EE" Margin="0,8,0,0" FontSize="13"/>
+              </StackPanel>
+            </Border>
+            <CheckBox Name="ShortcutCheck" IsChecked="True" Content="Створити ярлик на робочому столі"/>
+            <CheckBox Name="LaunchCheck" IsChecked="True" Content="Відкрити KlyxVPN після встановлення"/>
+          </StackPanel>
+          <StackPanel Name="AgreementPanel" Visibility="Collapsed">
+            <TextBlock Name="AgreementStep" Text="КРОК 03/05 · УМОВИ" Foreground="#43B9FF" FontSize="11" FontWeight="Bold"/>
+            <TextBlock Name="AgreementTitle" Text="Правила використання" FontSize="26" FontWeight="Bold" Margin="0,12,0,0"/>
+            <TextBlock Name="AgreementIntro" Text="Ознайомтеся з умовами перед встановленням."
+                       Foreground="#A9BED5" FontSize="13" Margin="0,8,0,0"/>
+            <Border Margin="0,11,0,3" Background="#142947" BorderBrush="#315275" BorderThickness="1"
+                    CornerRadius="11" Padding="10">
+              <TextBox Name="AgreementText" Height="142" Foreground="#E0ECF9" Background="Transparent"
+                       BorderThickness="0" FontSize="13" Padding="0"
+                       IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                       HorizontalScrollBarVisibility="Disabled" Focusable="True"/>
+            </Border>
+            <Button Name="PrivacyButton" HorizontalAlignment="Left" Margin="0,5,0,0"
+                    BorderThickness="0" Background="Transparent" Foreground="#69C9FF"
+                    FontSize="13" FontWeight="SemiBold" Cursor="Hand"
+                    Content="Переглянути Політику конфіденційності ↗"/>
+            <CheckBox Name="AgreementCheck" IsChecked="False" Margin="0,9,0,4">
+              <TextBlock Name="AgreeText" TextWrapping="Wrap" MaxWidth="465"
+                         Text="Я ознайомився(-лася) з правилами та приймаю умови встановлення KlyxVPN."
+                         FontSize="13"/>
+            </CheckBox>
+          </StackPanel>
+          <StackPanel Name="ProgressPanel" Visibility="Collapsed" VerticalAlignment="Center">
+            <TextBlock Name="ProgressStep" Text="КРОК 04/05 · ВСТАНОВЛЕННЯ" Foreground="#43B9FF" FontSize="11" FontWeight="Bold"/>
+            <TextBlock Name="ProgressTitle" Text="Налаштовуємо KlyxVPN" FontSize="27" FontWeight="Bold" Margin="0,18,0,0"/>
+            <TextBlock Name="ProgressStatus" Text="Перевірка компонентів..." FontSize="14" Foreground="#A9C9E9" Margin="0,19,0,20"/>
+            <ProgressBar Name="InstallProgress" Height="9" IsIndeterminate="True" Foreground="#0BA0FF" Background="#263F5F" BorderThickness="0"/>
+            <TextBlock Name="ProgressNote" Text="Не закривайте інсталятор до завершення." FontSize="12" Foreground="#829FBE" Margin="0,19,0,0"/>
+          </StackPanel>
+          <StackPanel Name="DonePanel" Visibility="Collapsed" VerticalAlignment="Center">
+            <Border Width="68" Height="68" Background="#123F4B" CornerRadius="18" HorizontalAlignment="Left">
+              <TextBlock Text="✓" Foreground="#32E6BC" FontSize="35" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Name="DoneTitle" Text="KlyxVPN готовий!" FontSize="28" FontWeight="Bold" Margin="0,19,0,0"/>
+            <TextBlock Name="DoneDescription" Text="Встановлення успішно завершено. Ваші профілі та ключі збережено."
+                       TextWrapping="Wrap" Foreground="#ACC6DD" FontSize="14" Margin="0,13,0,0" LineHeight="24"/>
+            <TextBlock Name="ShortcutStatus" Text="Ярлик створено на робочому столі." Foreground="#42D8C2" FontSize="13" Margin="0,22,0,0"/>
+            <TextBlock Name="DoneHint" Text="Оберіть сервер і підключайтеся до VPN." Foreground="#96B2CE" Margin="0,11,0,0" FontSize="13"/>
+          </StackPanel>
+          </Grid>
+        </ScrollViewer>
+        <Grid Grid.Row="2" Background="#0D1C34">
+          <Rectangle Height="1" Fill="#263D5C" VerticalAlignment="Top"/>
+          <TextBlock Name="VersionText" Text="KlyxVPN • Windows x64" Foreground="#8DA9C5" FontSize="12" Margin="38,0,0,0" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,38,0">
+            <Button Name="BackButton" Style="{StaticResource SecondaryButton}" Content="Назад" Visibility="Collapsed"
+                    Margin="0,0,11,0" Padding="18,13"/>
+            <Button Name="MainButton" Style="{StaticResource PrimaryButton}" Content="Далі"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

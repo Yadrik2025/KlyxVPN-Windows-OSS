@@ -1,0 +1,8 @@
+Third-party component: WireGuard for Windows 1.1.1 (x64)
+Copyright (C) 2018-2026 WireGuard LLC, and contributors.
+Official project: https://www.wireguard.com/
+Source: https://git.zx2c4.com/wireguard-windows/
+License information: https://github.com/WireGuard/wireguard-windows
+KlyxVPN redistributes the original, unmodified, Authenticode-signed official MSI.
+WireGuard is installed as an independent Windows application, not a repackaged driver.
+Uninstalling KlyxVPN does not uninstall WireGuard or modify unrelated VPN tunnels.
